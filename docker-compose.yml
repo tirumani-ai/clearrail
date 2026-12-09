@@ -15,7 +15,7 @@ x-app: &app
     REDIS_URL: redis://redis:6379/0
     VISIBILITY_TIMEOUT: "60"  # seconds before a dead worker's task goes to another; see app/workers/celery_app.py
     PYTHONPATH: /app
-  volumes: [".:/app"]
+  volumes: [".:/app", "${HOME}/.aws:/root/.aws:ro"]  # ~/.aws only matters if .env names an AWS_PROFILE
   working_dir: /app
   depends_on:
     postgres: { condition: service_healthy }

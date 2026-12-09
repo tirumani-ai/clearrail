@@ -3,11 +3,11 @@ name = "clearrail"
 version = "0.1.0"
 description = "ClearRail: AI reads cross-border payment papers, plain code checks they agree"
 requires-python = ">=3.12,<3.13"
-# The first steps need only these (Gemini through langchain-google-genai).
+# The first steps need only these (Claude on Amazon Bedrock through langchain-aws).
 dependencies = [
     "langchain==1.4.6",
     "langchain-core==1.6.12",
-    "langchain-google-genai==4.4.2",
+    "langchain-aws==1.9.1",
     "pydantic==2.14.1",
     "pypdf==6.21.1",
     "pypdfium2==5.14.0",
