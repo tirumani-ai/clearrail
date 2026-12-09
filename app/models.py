@@ -13,7 +13,7 @@ from functools import cache
 from langchain.agents import create_agent
 from langchain.agents.structured_output import ToolStrategy
 from langchain_core.messages import HumanMessage, SystemMessage
-from langchain_google_genai import ChatGoogleGenerativeAI
+from langchain_aws import ChatBedrockConverse
 from pydantic import BaseModel
 
 from app.schemas import FORMS, Kind
@@ -39,8 +39,11 @@ FILL = (
 
 @cache
 def chat_model():
-    # Retries with backoff ride out a busy model (429 / 503); saved answers mean a crash loses nothing anyway.
-    return ChatGoogleGenerativeAI(model=os.environ.get("MODEL_SMALL", "gemini-3.5-flash-lite"), max_retries=6)
+    # Claude on Amazon Bedrock. Region from AWS_REGION; credentials from AWS_BEARER_TOKEN_BEDROCK or the usual AWS
+    # settings. Thinking is off: these are copy jobs, and Claude refuses a forced tool (how ToolStrategy fills a
+    # form) while thinking. Retries with backoff ride out a busy model; saved answers mean a crash loses nothing.
+    return ChatBedrockConverse(model=os.environ.get("MODEL_SMALL", "us.anthropic.claude-haiku-5-5"), max_tokens=16000,
+                               max_retries=6, additional_model_request_fields={"thinking": {"type": "disabled"}})
 
 
 @cache

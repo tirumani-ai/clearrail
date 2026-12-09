@@ -41,8 +41,12 @@ for label, folder in USE_CASES:
 missing = [m for m in MASTER if not (DATA / "master" / m).exists()]
 print(f"Master data            {'found (' + ', '.join(MASTER) + ')' if not missing else 'MISSING ' + ', '.join(missing)}")
 
-key = os.environ.get("GOOGLE_API_KEY", "")
-print(f"Gemini key             {'set' if key and key != 'your-gemini-api-key' else 'not set (needed from step 1)'}")
+region = os.environ.get("AWS_REGION") or os.environ.get("AWS_DEFAULT_REGION")
+access = ("Bedrock API key" if os.environ.get("AWS_BEARER_TOKEN_BEDROCK") else
+          "access keys" if os.environ.get("AWS_ACCESS_KEY_ID") else
+          f"profile {os.environ['AWS_PROFILE']}" if os.environ.get("AWS_PROFILE") else None)
+print(f"AWS for Bedrock        {region or 'no region'}, {access or 'no credentials (needed from step 1)'}"
+      f" -> {os.environ.get('MODEL_SMALL', 'us.anthropic.claude-haiku-5-5')}")
 
 import langchain, pypdf  # noqa: E402,F401  (proves the libraries are installed)
 print(f"Libraries              langchain {langchain.__version__}, pypdf {pypdf.__version__}")

@@ -16,10 +16,10 @@ ClearRail is a step-by-step lab ("the ladder") for cross-border payment operatio
 
 ## Commands
 
-Everything runs in Docker (Python 3.12, deps via uv into `/opt/venv`, the repo mounted at `/app`). Run `make setup` first and put `GOOGLE_API_KEY` in `.env`. `MODEL_SMALL` picks the Gemini model.
+Everything runs in Docker (Python 3.12, deps via uv into `/opt/venv`, the repo mounted at `/app`). The model is Claude on Amazon Bedrock through LangChain's `ChatBedrockConverse` (`langchain-aws`). `MODEL_SMALL` is a Bedrock inference profile ID (default `us.anthropic.claude-haiku-5-5`; the bare `anthropic.` ID fails on demand). Thinking is turned off on purpose: `ToolStrategy` forces the form tool, and Claude refuses forced tool use while thinking. Run `make setup` first and put `AWS_REGION` plus Bedrock credentials (`AWS_BEARER_TOKEN_BEDROCK`, access keys, or `AWS_PROFILE`; `~/.aws` is mounted read-only) in `.env`. Saved answers in `data/cache/` are not keyed by model, so delete the folder to re-read with another model.
 
 ```bash
-make check                                   # step 0: Docker, data, key, libraries
+make check                                   # step 0: Docker, data, AWS settings, libraries
 ./run.sh <file.py> [args]                    # run any repo script in the lab image (no rebuild after edits)
 ./run.sh ladder/step3/e_match.py             # score all 32 UC1 cases against the answer key
 ./run.sh ladder/step3/e_match.py PAY-202611006   # one case (any step 3 script takes case names or folders)

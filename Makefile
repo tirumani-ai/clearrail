@@ -1,6 +1,6 @@
 .PHONY: setup check data spec up demo demo-bundled demo-inline kill-demo psql logs restart-workers down reset
 setup:  ## create .env from the template (never overwrites an existing one)
-	@test -f .env && echo ".env already exists" || (cp .env.example .env && echo "Created .env: put your Gemini key in it")
+	@test -f .env && echo ".env already exists" || (cp .env.example .env && echo "Created .env: put your AWS region and Bedrock credentials in it")
 check:  ## prove Docker, the sample data and (if set) the key work
 	./run.sh check.py
 data:   ## rebuild data/ from data/datagen/generate.py (same fonts and library versions every time)

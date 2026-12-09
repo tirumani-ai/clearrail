@@ -36,7 +36,7 @@ import pypdfium2 as pdfium
 from langchain.agents import create_agent
 from langchain.agents.structured_output import ToolStrategy
 from langchain_core.messages import HumanMessage
-from langchain_google_genai import ChatGoogleGenerativeAI
+from langchain_aws import ChatBedrockConverse
 from pydantic import BaseModel, Field
 from pypdf import PdfReader
 
@@ -171,7 +171,9 @@ FORMS: dict[str, type[BaseModel]] = {
 # The agent: a model, no tools, and a form to fill. Same recipe for every form.
 # ---------------------------------------------------------------------------------------------
 
-model = ChatGoogleGenerativeAI(model=os.environ.get("MODEL_SMALL", "gemini-3.5-flash-lite"))
+# Claude on Amazon Bedrock (region and credentials from the usual AWS settings). Thinking off, so the form tool can be forced.
+model = ChatBedrockConverse(model=os.environ.get("MODEL_SMALL", "us.anthropic.claude-haiku-5-5"), max_tokens=16000,
+                            additional_model_request_fields={"thinking": {"type": "disabled"}})
 agents = {}
 
 

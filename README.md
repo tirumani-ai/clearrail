@@ -48,10 +48,11 @@ graph LR
 ## Requirements
 
 - **Docker Desktop**, running. The first run builds the image (about a minute); later runs start at once.
-- **A Gemini key** in `.env` from step 1 on. Step 4 needs it only for a paper whose answer is not saved yet. Get one at [aistudio.google.com/apikey](https://aistudio.google.com/apikey), then `make setup` and put it in `.env` (never committed). Step 0 and steps 3a, 3d and 3e need no key once answers are saved.
+- **Claude on Amazon Bedrock** from step 1 on, called through LangChain (`langchain-aws`): an AWS account with Claude Haiku 5.5 enabled in Bedrock. Run `make setup`, then put `AWS_REGION` and one way in into `.env` (never committed): a Bedrock API key (`AWS_BEARER_TOKEN_BEDROCK`), access keys, or `AWS_PROFILE` for a profile in `~/.aws`, which the containers see read-only. `MODEL_SMALL` is the model, as a Bedrock inference profile (default `us.anthropic.claude-haiku-5-5`; use `eu.`, `jp.`, `au.`, `ca.` or `global.` outside the US). Step 4 needs AWS only for a paper whose answer is not saved yet. Step 0 and steps 3a, 3d and 3e need no AWS once answers are saved.
+- **The figures below were measured with Gemini 3.5 Flash Lite**, before the move to Bedrock. To measure Claude, delete `data/cache/` (the saved answers) and run steps 3b, 3c and 3e again.
 
 ```bash
-make setup      # creates .env from the template; put GOOGLE_API_KEY in it
+make setup      # creates .env from the template; put AWS_REGION and your Bedrock credentials in it
 make check      # step 0
 ```
 
@@ -59,7 +60,7 @@ make check      # step 0
 
 ## Step 0: get it running
 
-You cannot build on what you cannot run. One command proves that Docker works, that the sample data is in place for all seven use cases, and whether your key is set. Nothing calls a model.
+You cannot build on what you cannot run. One command proves that Docker works, that the sample data is in place for all seven use cases, and whether AWS is set up for Bedrock. Nothing calls a model.
 
 - A small **Docker image** (`Dockerfile`, `pyproject.toml` + `uv.lock`, installed with uv).
 - `run.sh`: runs any Python file of this repository inside that image, with the project folder mounted. Edit a file and run it again, with no rebuild.
@@ -74,7 +75,7 @@ Sample data            487 files in data/
 UC1 supplier payments  32 cases (15 clear automatically), 99 files, answer key found
 UC2 KYB onboarding     16 cases (6 clear automatically), 109 files, answer key found
 ...
-Gemini key             not set (needed from step 1)
+AWS for Bedrock        us-east-1, no credentials (needed from step 1) -> us.anthropic.claude-haiku-5-5
 Libraries              langchain 1.4.6, pypdf 6.21.1
 ```
 
@@ -309,4 +310,4 @@ All 32 checked in 0.8 s. Codes as the answer key 32/32, route 32/32; payments wi
 | `data/datagen/generate.py`     | the seeded generator behind all of `data/` (`make data`) |
 | `docs/`                        | the spec as HTML source and PDF (`make spec`) |
 | `run.sh`                       | runs a Python file inside the lab image |
-| `.env`                         | your key, created by `make setup`, never committed |
+| `.env`                         | your AWS region and Bedrock credentials, created by `make setup`, never committed |
